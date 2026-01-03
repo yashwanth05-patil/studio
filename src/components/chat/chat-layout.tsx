@@ -20,6 +20,7 @@ export default function ChatLayout() {
     setProficiencyLevel,
     proficiencyLevel,
     activeView,
+    conversationMode,
   } = useChat();
   const [suggestedWords, setSuggestedWords] = useState<string[]>([]);
   const { toast } = useToast();
@@ -49,7 +50,7 @@ export default function ChatLayout() {
 
     try {
       const conversationHistory = messages.map(msg => `${msg.role}: ${msg.content}`).join('\n');
-      const aiResponse = await getAIResponse({ userInput: content, conversationHistory });
+      const aiResponse = await getAIResponse({ userInput: content, conversationHistory, conversationMode });
       
       const aiMessageId = crypto.randomUUID();
       addMessage({ id: aiMessageId, role: 'assistant', content: aiResponse.adaptedResponse, audioUrl: aiResponse.audioUrl });
@@ -109,7 +110,7 @@ export default function ChatLayout() {
   return (
     <div className="relative flex h-full flex-col">
         <header className="flex items-center justify-between border-b p-4">
-            <h2 className="text-lg font-semibold font-headline">Conversation</h2>
+            <h2 className="text-lg font-semibold font-headline">{conversationMode}</h2>
             <div className="flex items-center gap-4">
                 {proficiencyLevel && <span className="text-sm font-medium text-muted-foreground">Level: {proficiencyLevel}</span>}
                 <Button onClick={handleGetVocabulary} disabled={isLoading} variant="outline" size="sm">

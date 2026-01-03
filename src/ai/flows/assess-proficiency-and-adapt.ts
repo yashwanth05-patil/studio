@@ -10,10 +10,12 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { ConversationMode } from '@/lib/types';
 
 const AssessProficiencyAndAdaptInputSchema = z.object({
   userInput: z.string().describe('The user input to assess.'),
   conversationHistory: z.string().optional().describe('The history of the conversation.'),
+  conversationMode: z.enum(['Free Chat', 'Role-Play', 'Debate', 'Topic Prompts']).describe('The current conversation mode.'),
 });
 export type AssessProficiencyAndAdaptInput = z.infer<typeof AssessProficiencyAndAdaptInputSchema>;
 
@@ -166,6 +168,13 @@ Stay polite, neutral, and culturally sensitive.
 Avoid inappropriate, offensive, or harmful content.
 
 Refuse tasks outside language learning in a friendly way and gently redirect back to English practice.
+
+CONVERSATION MODE: {{{conversationMode}}}
+Based on the conversation mode, follow these additional instructions:
+- If 'Free Chat': Engage in open-ended, casual conversation on any topic the user wants. Be a friendly chat partner.
+- If 'Role-Play': Immediately start a scenario. You can be a barista, a hotel receptionist, a colleague, or a friend. Greet the user and start the role-play. For example: "Hi there, welcome to our coffee shop! What can I get for you today?"
+- If 'Debate': Pick a simple, engaging debate topic and present a viewpoint. Ask the user for their opinion and encourage them to defend it. For example: "Let's have a friendly debate. I believe that pineapple is a great topping on pizza. What are your thoughts?"
+- If 'Topic Prompts': Suggest an interesting topic for discussion and ask the user a question to get them started. For example: "Let's talk about travel. What is the most interesting place you have ever visited?"
 
 USER INPUT:
 {{{userInput}}}

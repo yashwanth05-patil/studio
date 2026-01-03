@@ -4,7 +4,9 @@ import {
   assessProficiencyAndAdapt,
   type AssessProficiencyAndAdaptInput,
 } from '@/ai/flows/assess-proficiency-and-adapt';
-import { personalizeVocabularyEnhancement } from '@/ai/flows/personalize-vocabulary-enhancement';
+import { 
+  personalizeVocabularyEnhancement,
+} from '@/ai/flows/personalize-vocabulary-enhancement';
 import type { PersonalizeVocabularyEnhancementInput } from '@/ai/flows/personalize-vocabulary-enhancement.schema';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 
