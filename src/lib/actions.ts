@@ -2,13 +2,14 @@
 
 import {
   assessProficiencyAndAdapt,
-  AssessProficiencyAndAdaptInput,
+  type AssessProficiencyAndAdaptInput,
 } from '@/ai/flows/assess-proficiency-and-adapt';
 import {
   personalizeVocabularyEnhancement,
-  PersonalizeVocabularyEnhancementInput,
+  PersonalizeVocabularyEnhancementInputSchema,
 } from '@/ai/flows/personalize-vocabulary-enhancement';
-import { textToSpeech, TextToSpeechInput } from '@/ai/flows/text-to-speech';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
+import type { z } from 'zod';
 
 export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
   // Add a small delay to simulate network latency for better UX
@@ -27,6 +28,8 @@ export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
   }
 }
 
+export type PersonalizeVocabularyEnhancementInput = z.infer<typeof PersonalizeVocabularyEnhancementInputSchema>;
+
 export async function getVocabulary(input: PersonalizeVocabularyEnhancementInput) {
   // Add a small delay to simulate network latency for better UX
   await new Promise(resolve => setTimeout(resolve, 500));
@@ -38,5 +41,3 @@ export async function getVocabulary(input: PersonalizeVocabularyEnhancementInput
     throw new Error('Failed to get vocabulary. Please try again.');
   }
 }
-
-export { textToSpeech, type TextToSpeechInput };
