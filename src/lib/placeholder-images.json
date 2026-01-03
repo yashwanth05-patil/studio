@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar",
+      "description": "Avatar for the user",
+      "imageUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjczOTYzMDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "ai-avatar",
+      "description": "Avatar for the AI tutor",
+      "imageUrl": "https://images.unsplash.com/photo-1579322601737-aeb0c2e0505d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxyb2JvdCUyMGZyaWVuZGx5fGVufDB8fHx8MTc2NzQ1NTg4M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "robot friendly"
+    }
+  ]
 }
