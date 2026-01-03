@@ -1,0 +1,121 @@
+/**
+ * # Firestore Security Rules
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict user-ownership model. All data is considered private to the user who created it.
+ * Users can only read and write data within their own user-specific data trees, ensuring complete data isolation
+ * between users. There is no public or shared data in this model.
+ *
+ * ## Data Structure
+ * The data is hierarchically organized to enforce user ownership. All user-specific data, including user profiles
+ * and vocabulary notes, is nested under the `/users/{userId}` path. This structure makes it simple to write
+ * secure, path-based rules.
+ *
+ * ## Key Security Decisions
+ * - **Strict User Scoping**: All rules are scoped to the authenticated user's ID (`request.auth.uid`). A user can
+ *   never see or modify another user's data.
+ * - **No Public Listing**: Listing the top-level `/users` collection is explicitly disallowed to prevent user enumeration
+ *   and protect user privacy.
+ * - **Self-Creation of User Profile**: A newly authenticated user is permitted to create their own user profile document,
+ *   but not anyone else's.
+ * - **Default Deny**: Any operation not explicitly allowed is denied by default.
+ *
+ * ## Denormalization for Authorization
+ * To create performant and simple rules, the `VocabularyNote` documents contain a denormalized `userId` field.
+ * This allows rules to verify ownership directly from the document during write operations (`create`, `update`)
+ * without needing extra `get()` calls to other documents, which would be slower and more costly. The rules
+ * ensure this denormalized `userId` is correctly set on creation and remains immutable.
+ *
+ * ## Structural Segregation
+ * User-specific private data (vocabulary notes) is stored in a dedicated subcollection (`/users/{userId}/vocabulary_notes`).
+ * This structural segregation ensures that all documents within that collection path share the same security context
+ * (owner-only access), which simplifies list queries and prevents accidental data leakage.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that a user profile being created has an 'id' field
+     * that matches the user's authentication UID.
+     */
+    function isCreatingValidUser(userId) {
+      let isIdConsistent = request.resource.data.id == userId;
+      return isOwner(userId) && isIdConsistent;
+    }
+
+    /**
+     * Validates that the 'id' field of a user profile cannot be changed
+     * after the document has been created.
+     */
+    function isUpdatingValidUser() {
+      let isIdImmutable = request.resource.data.id == resource.data.id;
+      return isIdImmutable;
+    }
+
+    /**
+     * Validates that a vocabulary note being created has a 'userId' field
+     * that matches the owner's authentication UID from the path.
+     */
+    function isCreatingValidNote(userId) {
+      let isUserIdConsistent = request.resource.data.userId == userId;
+      return isOwner(userId) && isUserIdConsistent;
+    }
+
+    /**
+     * Validates that the 'userId' field of a vocabulary note cannot be changed
+     * after the document has been created.
+     */
+    function isUpdatingValidNote() {
+      let isUserIdImmutable = request.resource.data.userId == resource.data.userId;
+      return isUserIdImmutable;
+    }
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (get) A user can read their own profile.
+     * @allow (create) A new user can create their own profile document.
+     * @allow (update) A user can update their own profile.
+     * @deny (list) No one can list all users in the system.
+     * @deny (get) A user cannot read another user's profile.
+     * @principle Restricts access to a user's own data tree and allows for self-creation of a profile.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isCreatingValidUser(userId);
+      allow update: if isExistingOwner(userId) && isUpdatingValidUser();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to a user's private vocabulary notes.
+       * @path /users/{userId}/vocabulary_notes/{noteId}
+       * @allow (create) A user can create a vocabulary note for themselves.
+       * @allow (list) A user can list all of their own vocabulary notes.
+       * @allow (delete) A user can delete their own vocabulary note.
+       * @deny (create) A user cannot create a vocabulary note for another user.
+       * @deny (get) A user cannot read another user's vocabulary note.
+       * @principle Enforces strict document ownership within a user-specific subcollection.
+       */
+      match /vocabulary_notes/{noteId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingValidNote(userId);
+        allow update: if isExistingOwner(userId) && isUpdatingValidNote();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

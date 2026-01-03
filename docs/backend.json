@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "VocabularyNote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VocabularyNote",
+      "type": "object",
+      "description": "Represents a vocabulary note created by a user to save new words and their meanings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the vocabulary note."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who created the note. (Relationship: User 1:N VocabularyNote)"
+        },
+        "word": {
+          "type": "string",
+          "description": "The new English word that the user wants to remember."
+        },
+        "meaning": {
+          "type": "string",
+          "description": "The definition or explanation of the word's meaning."
+        },
+        "exampleSentence": {
+          "type": "string",
+          "description": "An example sentence demonstrating the word's usage in context."
+        },
+        "noteDate": {
+          "type": "string",
+          "description": "The date and time when the note was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "word",
+        "meaning",
+        "noteDate"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the EngliTalk application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "proficiencyLevel": {
+          "type": "string",
+          "description": "The proficiency level of the user (e.g., Beginner, Intermediate, Advanced)."
+        },
+        "learningGoal": {
+          "type": "string",
+          "description": "The specific learning goal of the user (e.g., business English, IELTS prep)."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "proficiencyLevel"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/vocabulary_notes/{noteId}",
+        "definition": {
+          "entityName": "VocabularyNote",
+          "schema": {
+            "$ref": "#/backend/entities/VocabularyNote"
+          },
+          "description": "Stores vocabulary notes for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the vocabulary note."
+            },
+            {
+              "name": "noteId",
+              "description": "The ID of the vocabulary note."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure and scalable solution for the EngliTalk application, focusing on the vocabulary note feature. The design adheres to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. The structure employs Structural Segregation and Access Modeling strategies to ensure simplicity and robustness.\n\n**Authorization Independence**: Denormalization is used to avoid `get()` calls in security rules. Each `VocabularyNote` document includes the `userId` field, which is used to enforce ownership-based access control without needing to retrieve the user's document. This ensures atomic operations and simplifies security rules.\n\n**Structural Segregation**: Vocabulary notes are stored under a path based on the user ID (`/users/{userId}/vocabulary_notes/{noteId}`), ensuring that all documents in the `vocabulary_notes` collection share the same security requirements (i.e., only the owner can read/write). This segregation simplifies security rules by associating clear ownership.\n\n**Access Modeling**: Private data is modeled using path-based ownership. Each user owns their vocabulary notes, and the path reflects this ownership (`/users/{userId}/vocabulary_notes/{noteId}`). This approach simplifies security rules and makes them more efficient. The application does not require collaborative data or global roles at this time.\n\n**QAPs**: The design supports secure `list` operations by ensuring that a user can only list vocabulary notes under their own user ID. Security rules can easily enforce this restriction, as the `userId` is part of the document path, preventing unauthorized listing of notes from other users. Security rules will not act as filters, as users can only access their own data. Path based security rules do not require filtering after the read. Therefore, rules are not filters."
+  }
+}
