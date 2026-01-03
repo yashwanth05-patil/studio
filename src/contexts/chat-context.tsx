@@ -28,11 +28,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
   const addMessage = (message: Message) => {
     if (activeView !== 'chat') {
-      // Don't clear messages when switching views, as they are now persistent
-      // setMessages([]);
-      setActiveView('chat');
+        setActiveView('chat');
     }
-    setMessages(prev => [...prev, message]);
+    // With persistent chats, we don't add messages here optimistically for the user.
+    // The message is added to Firestore, and the useCollection hook will update the state.
+    // The user message is handled optimistically in ChatLayout to feel instant.
   };
 
   const value = {

@@ -20,5 +20,5 @@ export interface VocabularyNote {
     word: string;
     meaning: string;
     exampleSentence?: string;
-    noteDate: string;
+    noteDate: Timestamp | Date;
 }

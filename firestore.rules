@@ -81,7 +81,7 @@ service cloud.firestore {
       let isUserIdImmutable = request.resource.data.userId == resource.data.userId;
       return isUserIdImmutable;
     }
-
+    
     /**
      * Validates that a chat message being created has a consistent 'userId'.
      */
@@ -99,7 +99,7 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if false; // Do not allow listing all users
       allow create: if isCreatingValidUser(userId);
       allow update: if isExistingOwner(userId) && isUpdatingValidUser();
       allow delete: if isExistingOwner(userId);

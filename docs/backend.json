@@ -33,7 +33,7 @@
           "description": "The date and time when the message was created."
         }
       },
-      "required": ["id", "userId", "role", "content", "timestamp"]
+      "required": ["id", "role", "content", "timestamp"]
     },
     "VocabularyNote": {
       "$schema": "http://json-schema.org/draft-07/schema#",

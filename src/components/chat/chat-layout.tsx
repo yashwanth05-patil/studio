@@ -70,22 +70,23 @@ export default function ChatLayout() {
     
     const userMessage: Omit<Message, 'id' | 'timestamp'> = { role: 'user', content };
     addChatMessage(user.uid, userMessage);
-    // Optimistically update UI
-    addMessage({ ...userMessage, id: crypto.randomUUID(), timestamp: new Date() });
+    
+    // We get a new array of messages from `initialMessages` or messages from context.
+    // The new user message is added to this array to create the conversation history.
+    const currentMessages = initialMessages || messages;
+    const optimisticMessages = [...currentMessages, { ...userMessage, id: crypto.randomUUID(), timestamp: new Date() }];
+    setMessages(optimisticMessages);
 
     setIsLoading(true);
     setSuggestedWords([]);
 
     try {
-      const conversationHistory = messages.map(msg => `${msg.role}: ${msg.content}`).join('\n');
+      const conversationHistory = optimisticMessages.map(msg => `${msg.role}: ${msg.content}`).join('\n');
       const aiResponse = await getAIResponse({ userInput: content, conversationHistory, conversationMode });
       
       const aiMessage: Omit<Message, 'id' | 'timestamp'> = { role: 'assistant', content: aiResponse.adaptedResponse, audioUrl: aiResponse.audioUrl };
       addChatMessage(user.uid, aiMessage);
-      // Optimistic update for AI message might be tricky if we want the ID from DB.
-      // For now, local ID is fine.
-      addMessage({ ...aiMessage, id: crypto.randomUUID(), timestamp: new Date() });
-
+      
       setProficiencyLevel(aiResponse.proficiencyLevel);
 
       if (aiResponse.audioUrl) {
@@ -96,8 +97,8 @@ export default function ChatLayout() {
 
     } catch (error) {
       console.error("Failed to get AI response:", error);
-      const errorMessage: Message = { id: crypto.randomUUID(), role: 'system', content: "Sorry, I'm having trouble connecting. Please try again.", timestamp: new Date() };
-      addMessage(errorMessage);
+      const errorMessage: Omit<Message, 'id' | 'timestamp'> = { role: 'system', content: "Sorry, I'm having trouble connecting. Please try again." };
+      addChatMessage(user.uid, errorMessage)
     } finally {
       setIsLoading(false);
     }

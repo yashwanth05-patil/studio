@@ -57,6 +57,11 @@ export default function VocabularyList() {
     );
   }
 
+  const handleDelete = (noteId: string) => {
+    if (!user) return;
+    deleteVocabularyNote(user.uid, noteId);
+  }
+
   return (
     <div className="space-y-4">
       {notes.map((note) => (
@@ -70,7 +75,7 @@ export default function VocabularyList() {
               variant="ghost"
               size="icon"
               className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-              onClick={() => deleteVocabularyNote(user!.uid, note.id)}
+              onClick={() => handleDelete(note.id)}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
