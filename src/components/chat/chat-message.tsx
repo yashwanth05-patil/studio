@@ -5,6 +5,7 @@ import { Bot, User, TriangleAlert, Play, Pause } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState, useRef, useEffect } from 'react';
+import { Timestamp } from 'firebase/firestore';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 const aiAvatar = PlaceHolderImages.find(img => img.id === 'ai-avatar');

@@ -6,6 +6,7 @@ import type { Message, ProficiencyLevel, ConversationMode, AppView } from '@/lib
 interface ChatContextType {
   messages: Message[];
   addMessage: (message: Message) => void;
+  setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
   isLoading: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   proficiencyLevel: ProficiencyLevel | null;
@@ -27,7 +28,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
   const addMessage = (message: Message) => {
     if (activeView !== 'chat') {
-      setMessages([]);
+      // Don't clear messages when switching views, as they are now persistent
+      // setMessages([]);
       setActiveView('chat');
     }
     setMessages(prev => [...prev, message]);
@@ -36,6 +38,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const value = {
     messages,
     addMessage,
+    setMessages,
     isLoading,
     setIsLoading,
     proficiencyLevel,

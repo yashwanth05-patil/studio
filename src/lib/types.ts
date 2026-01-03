@@ -1,8 +1,11 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type Message = {
   id: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   audioUrl?: string;
+  timestamp: Timestamp | Date;
 };
 
 export type ProficiencyLevel = 'Beginner' | 'Intermediate' | 'Advanced';

@@ -27,7 +27,7 @@
  * ensure this denormalized `userId` is correctly set on creation and remains immutable.
  *
  * ## Structural Segregation
- * User-specific private data (vocabulary notes) is stored in a dedicated subcollection (`/users/{userId}/vocabulary_notes`).
+ * User-specific private data (vocabulary notes, messages) is stored in dedicated subcollections.
  * This structural segregation ensures that all documents within that collection path share the same security context
  * (owner-only access), which simplifies list queries and prevents accidental data leakage.
  */
@@ -83,14 +83,19 @@ service cloud.firestore {
     }
 
     /**
+     * Validates that a chat message being created has a consistent 'userId'.
+     */
+    function isCreatingValidMessage(userId) {
+        // When a user sends a message, they create it under their own UID.
+        // The assistant also creates messages under the user's UID.
+        // Both are allowed as long as the requester is the owner of the chat.
+        return isOwner(userId);
+    }
+
+
+    /**
      * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (get) A user can read their own profile.
-     * @allow (create) A new user can create their own profile document.
-     * @allow (update) A user can update their own profile.
-     * @deny (list) No one can list all users in the system.
-     * @deny (get) A user cannot read another user's profile.
-     * @principle Restricts access to a user's own data tree and allows for self-creation of a profile.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
@@ -102,12 +107,6 @@ service cloud.firestore {
       /**
        * @description Controls access to a user's private vocabulary notes.
        * @path /users/{userId}/vocabulary_notes/{noteId}
-       * @allow (create) A user can create a vocabulary note for themselves.
-       * @allow (list) A user can list all of their own vocabulary notes.
-       * @allow (delete) A user can delete their own vocabulary note.
-       * @deny (create) A user cannot create a vocabulary note for another user.
-       * @deny (get) A user cannot read another user's vocabulary note.
-       * @principle Enforces strict document ownership within a user-specific subcollection.
        */
       match /vocabulary_notes/{noteId} {
         allow get: if isOwner(userId);
@@ -115,6 +114,19 @@ service cloud.firestore {
         allow create: if isCreatingValidNote(userId);
         allow update: if isExistingOwner(userId) && isUpdatingValidNote();
         allow delete: if isExistingOwner(userId);
+      }
+      
+      /**
+       * @description Controls access to a user's private chat messages.
+       * @path /users/{userId}/messages/{messageId}
+       */
+      match /messages/{messageId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingValidMessage(userId);
+        // Messages are immutable once created.
+        allow update: if false;
+        allow delete: if false;
       }
     }
   }

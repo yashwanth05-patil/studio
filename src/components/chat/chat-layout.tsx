@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useChat } from '@/contexts/chat-context';
 import { getAIResponse, getVocabulary } from '@/lib/actions';
 import ChatInput from './chat-input';
@@ -10,11 +10,16 @@ import { Lightbulb } from 'lucide-react';
 import VocabularyCard from './vocabulary-card';
 import { useToast } from '@/hooks/use-toast';
 import VocabularyView from '../vocabulary/vocabulary-view';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import type { Message } from '@/lib/types';
+import { addChatMessage } from '@/lib/firestore-actions';
 
 export default function ChatLayout() {
   const {
     messages,
     addMessage,
+    setMessages,
     isLoading,
     setIsLoading,
     setProficiencyLevel,
@@ -22,9 +27,29 @@ export default function ChatLayout() {
     activeView,
     conversationMode,
   } = useChat();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [suggestedWords, setSuggestedWords] = useState<string[]>([]);
   const { toast } = useToast();
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+
+  const messagesQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(collection(firestore, `users/${user.uid}/messages`), orderBy('timestamp', 'asc'));
+  }, [firestore, user?.uid]);
+
+  const { data: initialMessages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
+
+  useEffect(() => {
+    if (initialMessages) {
+      // The data from useCollection has Timestamps from Firestore.
+      // We convert them to Date objects for consistency if needed, though Message type supports both.
+      // For now, let's keep them as Timestamps if that's what Firestore gives us.
+      setMessages(initialMessages);
+    }
+  }, [initialMessages, setMessages]);
+
 
   useEffect(() => {
     return () => {
@@ -36,15 +61,18 @@ export default function ChatLayout() {
   }, [currentAudio]);
 
   const handleSendMessage = async (content: string) => {
-    if (!content.trim() || isLoading) return;
+    if (!content.trim() || isLoading || !user) return;
 
     if (currentAudio) {
       currentAudio.pause();
       setCurrentAudio(null);
     }
     
-    const userMessageId = crypto.randomUUID();
-    addMessage({ id: userMessageId, role: 'user', content });
+    const userMessage: Omit<Message, 'id' | 'timestamp'> = { role: 'user', content };
+    addChatMessage(user.uid, userMessage);
+    // Optimistically update UI
+    addMessage({ ...userMessage, id: crypto.randomUUID(), timestamp: new Date() });
+
     setIsLoading(true);
     setSuggestedWords([]);
 
@@ -52,8 +80,12 @@ export default function ChatLayout() {
       const conversationHistory = messages.map(msg => `${msg.role}: ${msg.content}`).join('\n');
       const aiResponse = await getAIResponse({ userInput: content, conversationHistory, conversationMode });
       
-      const aiMessageId = crypto.randomUUID();
-      addMessage({ id: aiMessageId, role: 'assistant', content: aiResponse.adaptedResponse, audioUrl: aiResponse.audioUrl });
+      const aiMessage: Omit<Message, 'id' | 'timestamp'> = { role: 'assistant', content: aiResponse.adaptedResponse, audioUrl: aiResponse.audioUrl };
+      addChatMessage(user.uid, aiMessage);
+      // Optimistic update for AI message might be tricky if we want the ID from DB.
+      // For now, local ID is fine.
+      addMessage({ ...aiMessage, id: crypto.randomUUID(), timestamp: new Date() });
+
       setProficiencyLevel(aiResponse.proficiencyLevel);
 
       if (aiResponse.audioUrl) {
@@ -64,8 +96,8 @@ export default function ChatLayout() {
 
     } catch (error) {
       console.error("Failed to get AI response:", error);
-      const errorMessageId = crypto.randomUUID();
-      addMessage({ id: errorMessageId, role: 'system', content: "Sorry, I'm having trouble connecting. Please try again." });
+      const errorMessage: Message = { id: crypto.randomUUID(), role: 'system', content: "Sorry, I'm having trouble connecting. Please try again.", timestamp: new Date() };
+      addMessage(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -121,7 +153,7 @@ export default function ChatLayout() {
         </header>
 
         <div className="flex-1 overflow-y-auto p-4">
-            <ChatMessages messages={messages} isLoading={isLoading} />
+            <ChatMessages messages={messages} isLoading={isLoading || isLoadingMessages} />
             {suggestedWords.length > 0 && <VocabularyCard words={suggestedWords} onClear={() => setSuggestedWords([])} />}
         </div>
         

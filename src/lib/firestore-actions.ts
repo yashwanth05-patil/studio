@@ -1,15 +1,32 @@
 'use server';
 
-import { collection, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { getFirestoreInstance } from '@/firebase/server-init';
-import type { VocabularyNote } from './types';
+import type { Message, VocabularyNote } from './types';
 
 // This is a server-side action, and it needs a Firestore instance.
 // We get one from our dedicated server-side initializer.
 const firestore = getFirestoreInstance();
 
 type VocabularyNoteInput = Omit<VocabularyNote, 'id' | 'userId' | 'noteDate'>;
+type MessageInput = Omit<Message, 'id' | 'timestamp'>;
+
+export async function addChatMessage(userId: string, data: MessageInput) {
+    if (!userId) {
+        console.error('User is not authenticated.');
+        return;
+    }
+    const messagesCollection = collection(firestore, 'users', userId, 'messages');
+    
+    const newMessage = {
+        ...data,
+        timestamp: serverTimestamp(),
+    };
+
+    addDocumentNonBlocking(messagesCollection, newMessage);
+}
+
 
 export async function addVocabularyNote(userId: string, data: VocabularyNoteInput) {
   if (!userId) {

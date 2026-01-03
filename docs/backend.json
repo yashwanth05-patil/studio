@@ -1,5 +1,40 @@
 {
   "entities": {
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message in a user's chat history.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "userId": {
+          "type": "string",
+          "description": "ID of the user who this message belongs to."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant", "system"],
+          "description": "The role of the entity sending the message."
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the message."
+        },
+        "audioUrl": {
+          "type": "string",
+          "description": "URL to the audio version of the message, if any."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time when the message was created."
+        }
+      },
+      "required": ["id", "userId", "role", "content", "timestamp"]
+    },
     "VocabularyNote": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "VocabularyNote",
@@ -99,6 +134,26 @@
             {
               "name": "noteId",
               "description": "The ID of the vocabulary note."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages for each user's conversation history.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the message."
+            },
+            {
+              "name": "messageId",
+              "description": "The ID of the chat message."
             }
           ]
         }
