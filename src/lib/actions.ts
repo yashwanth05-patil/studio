@@ -38,3 +38,5 @@ export async function getVocabulary(input: PersonalizeVocabularyEnhancementInput
     throw new Error('Failed to get vocabulary. Please try again.');
   }
 }
+
+export { textToSpeech, type TextToSpeechInput };
