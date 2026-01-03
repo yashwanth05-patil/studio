@@ -6,13 +6,11 @@ import {
 } from '@/ai/flows/assess-proficiency-and-adapt';
 import { 
   personalizeVocabularyEnhancement,
+  type PersonalizeVocabularyEnhancementInput,
 } from '@/ai/flows/personalize-vocabulary-enhancement';
-import type { PersonalizeVocabularyEnhancementInput } from '@/ai/flows/personalize-vocabulary-enhancement.schema';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 
 export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
-  // Add a small delay to simulate network latency for better UX
-  await new Promise(resolve => setTimeout(resolve, 500));
   try {
     const textResponse = await assessProficiencyAndAdapt(input);
     const audioResponse = await textToSpeech(textResponse.adaptedResponse);
@@ -28,8 +26,6 @@ export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
 }
 
 export async function getVocabulary(input: PersonalizeVocabularyEnhancementInput) {
-  // Add a small delay to simulate network latency for better UX
-  await new Promise(resolve => setTimeout(resolve, 500));
   try {
     const response = await personalizeVocabularyEnhancement(input);
     return response;
