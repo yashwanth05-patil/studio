@@ -4,12 +4,9 @@ import {
   assessProficiencyAndAdapt,
   type AssessProficiencyAndAdaptInput,
 } from '@/ai/flows/assess-proficiency-and-adapt';
-import {
-  personalizeVocabularyEnhancement,
-  PersonalizeVocabularyEnhancementInputSchema,
-} from '@/ai/flows/personalize-vocabulary-enhancement';
+import { personalizeVocabularyEnhancement } from '@/ai/flows/personalize-vocabulary-enhancement';
+import type { PersonalizeVocabularyEnhancementInput } from '@/ai/flows/personalize-vocabulary-enhancement.schema';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import type { z } from 'zod';
 
 export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
   // Add a small delay to simulate network latency for better UX
@@ -27,8 +24,6 @@ export async function getAIResponse(input: AssessProficiencyAndAdaptInput) {
     throw new Error('Failed to get AI response. Please try again.');
   }
 }
-
-export type PersonalizeVocabularyEnhancementInput = z.infer<typeof PersonalizeVocabularyEnhancementInputSchema>;
 
 export async function getVocabulary(input: PersonalizeVocabularyEnhancementInput) {
   // Add a small delay to simulate network latency for better UX

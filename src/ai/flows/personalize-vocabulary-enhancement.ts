@@ -4,24 +4,11 @@
  * level and conversation topics.
  *
  * - `personalizeVocabularyEnhancement` - A function that suggests new vocabulary words.
- * - `PersonalizeVocabularyEnhancementInput` - The input type for the `personalizeVocabularyEnhancement` function.
- * - `PersonalizeVocabularyEnhancementOutput` - The return type for the `personalizeVocabularyEnhancement` function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { PersonalizeVocabularyEnhancementInputSchema, PersonalizeVocabularyEnhancementOutputSchema, type PersonalizeVocabularyEnhancementInput, type PersonalizeVocabularyEnhancementOutput } from './personalize-vocabulary-enhancement.schema';
 
-export const PersonalizeVocabularyEnhancementInputSchema = z.object({
-  userProficiency: z.enum(['Beginner', 'Intermediate', 'Advanced']).describe('The user proficiency level.'),
-  conversationTopic: z.string().describe('The topic discussed during the conversation.'),
-  currentVocabulary: z.array(z.string()).optional().describe('List of words already known to the user.')
-});
-export type PersonalizeVocabularyEnhancementInput = z.infer<typeof PersonalizeVocabularyEnhancementInputSchema>;
-
-const PersonalizeVocabularyEnhancementOutputSchema = z.object({
-  suggestedWords: z.array(z.string()).describe('A list of suggested vocabulary words relevant to the user proficiency and conversation topic.'),
-});
-export type PersonalizeVocabularyEnhancementOutput = z.infer<typeof PersonalizeVocabularyEnhancementOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'personalizeVocabularyEnhancementPrompt',
