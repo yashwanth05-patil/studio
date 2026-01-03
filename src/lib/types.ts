@@ -2,6 +2,7 @@ export type Message = {
   id: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
+  audioUrl?: string;
 };
 
 export type ProficiencyLevel = 'Beginner' | 'Intermediate' | 'Advanced';

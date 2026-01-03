@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useChat } from '@/contexts/chat-context';
 import { getAIResponse, getVocabulary } from '@/lib/actions';
 import ChatInput from './chat-input';
@@ -21,10 +21,25 @@ export default function ChatLayout() {
   } = useChat();
   const [suggestedWords, setSuggestedWords] = useState<string[]>([]);
   const { toast } = useToast();
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      // Cleanup audio on component unmount
+      if (currentAudio) {
+        currentAudio.pause();
+      }
+    };
+  }, [currentAudio]);
 
   const handleSendMessage = async (content: string) => {
     if (!content.trim() || isLoading) return;
 
+    if (currentAudio) {
+      currentAudio.pause();
+      setCurrentAudio(null);
+    }
+    
     const userMessageId = crypto.randomUUID();
     addMessage({ id: userMessageId, role: 'user', content });
     setIsLoading(true);
@@ -35,8 +50,14 @@ export default function ChatLayout() {
       const aiResponse = await getAIResponse({ userInput: content, conversationHistory });
       
       const aiMessageId = crypto.randomUUID();
-      addMessage({ id: aiMessageId, role: 'assistant', content: aiResponse.adaptedResponse });
+      addMessage({ id: aiMessageId, role: 'assistant', content: aiResponse.adaptedResponse, audioUrl: aiResponse.audioUrl });
       setProficiencyLevel(aiResponse.proficiencyLevel);
+
+      if (aiResponse.audioUrl) {
+        const audio = new Audio(aiResponse.audioUrl);
+        setCurrentAudio(audio);
+        audio.play();
+      }
 
     } catch (error) {
       console.error("Failed to get AI response:", error);
