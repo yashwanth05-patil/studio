@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { ConversationMode } from '@/lib/types';
 
 const AssessProficiencyAndAdaptInputSchema = z.object({
   userInput: z.string().describe('The user input to assess.'),
