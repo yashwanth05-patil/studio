@@ -8,3 +8,14 @@ export type Message = {
 export type ProficiencyLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
 export type ConversationMode = 'Free Chat' | 'Role-Play' | 'Debate' | 'Topic Prompts';
+
+export type AppView = 'chat' | 'vocabulary';
+
+export interface VocabularyNote {
+    id: string;
+    userId: string;
+    word: string;
+    meaning: string;
+    exampleSentence?: string;
+    noteDate: string;
+}

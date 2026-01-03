@@ -19,7 +19,8 @@ import {
   Users,
   BookOpen,
   Settings,
-  Scale
+  Scale,
+  NotebookText,
 } from 'lucide-react';
 import type { ConversationMode } from '@/lib/types';
 
@@ -31,7 +32,7 @@ const modes: { name: ConversationMode; icon: React.ElementType }[] = [
 ];
 
 export default function ChatSidebar() {
-    const { conversationMode, setConversationMode, isLoading } = useChat();
+    const { conversationMode, setConversationMode, isLoading, activeView, setActiveView } = useChat();
     
     return (
         <Sidebar>
@@ -44,12 +45,15 @@ export default function ChatSidebar() {
             <SidebarContent>
                 <SidebarMenu>
                     <SidebarGroup>
-                        <SidebarGroupLabel>Modes</SidebarGroupLabel>
+                        <SidebarGroupLabel>Practice</SidebarGroupLabel>
                         {modes.map((mode) => (
                             <SidebarMenuItem key={mode.name}>
                                 <SidebarMenuButton 
-                                    isActive={conversationMode === mode.name} 
-                                    onClick={() => setConversationMode(mode.name)} 
+                                    isActive={activeView === 'chat' && conversationMode === mode.name} 
+                                    onClick={() => {
+                                      setActiveView('chat');
+                                      setConversationMode(mode.name)
+                                    }} 
                                     tooltip={mode.name}
                                     disabled={isLoading}
                                 >
@@ -58,6 +62,20 @@ export default function ChatSidebar() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
+                    </SidebarGroup>
+                    <SidebarGroup>
+                        <SidebarGroupLabel>Resources</SidebarGroupLabel>
+                         <SidebarMenuItem>
+                            <SidebarMenuButton 
+                                isActive={activeView === 'vocabulary'} 
+                                onClick={() => setActiveView('vocabulary')} 
+                                tooltip="Vocabulary"
+                                disabled={isLoading}
+                            >
+                                <NotebookText />
+                                <span>Vocabulary</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
                     </SidebarGroup>
                 </SidebarMenu>
             </SidebarContent>

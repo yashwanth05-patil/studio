@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase';
+import AuthGate from '@/components/auth/auth-gate';
 
 export const metadata: Metadata = {
   title: 'EngliTalk',
@@ -21,8 +23,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        {children}
-        <Toaster />
+        <FirebaseClientProvider>
+          <AuthGate>{children}</AuthGate>
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

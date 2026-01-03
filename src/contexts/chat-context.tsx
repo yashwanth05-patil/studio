@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import type { Message, ProficiencyLevel, ConversationMode } from '@/lib/types';
+import type { Message, ProficiencyLevel, ConversationMode, AppView } from '@/lib/types';
 
 interface ChatContextType {
   messages: Message[];
@@ -12,6 +12,8 @@ interface ChatContextType {
   setProficiencyLevel: React.Dispatch<React.SetStateAction<ProficiencyLevel | null>>;
   conversationMode: ConversationMode;
   setConversationMode: React.Dispatch<React.SetStateAction<ConversationMode>>;
+  activeView: AppView;
+  setActiveView: React.Dispatch<React.SetStateAction<AppView>>;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -21,8 +23,13 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [proficiencyLevel, setProficiencyLevel] = useState<ProficiencyLevel | null>(null);
   const [conversationMode, setConversationMode] = useState<ConversationMode>('Free Chat');
+  const [activeView, setActiveView] = useState<AppView>('chat');
 
   const addMessage = (message: Message) => {
+    if (activeView !== 'chat') {
+      setMessages([]);
+      setActiveView('chat');
+    }
     setMessages(prev => [...prev, message]);
   };
 
@@ -35,6 +42,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     setProficiencyLevel,
     conversationMode,
     setConversationMode,
+    activeView,
+    setActiveView,
   };
 
   return (

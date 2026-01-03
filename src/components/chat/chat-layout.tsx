@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Lightbulb } from 'lucide-react';
 import VocabularyCard from './vocabulary-card';
 import { useToast } from '@/hooks/use-toast';
+import VocabularyView from '../vocabulary/vocabulary-view';
 
 export default function ChatLayout() {
   const {
@@ -18,6 +19,7 @@ export default function ChatLayout() {
     setIsLoading,
     setProficiencyLevel,
     proficiencyLevel,
+    activeView,
   } = useChat();
   const [suggestedWords, setSuggestedWords] = useState<string[]>([]);
   const { toast } = useToast();
@@ -99,6 +101,10 @@ export default function ChatLayout() {
         setIsLoading(false);
     }
   };
+
+  if (activeView === 'vocabulary') {
+    return <VocabularyView />;
+  }
 
   return (
     <div className="relative flex h-full flex-col">
